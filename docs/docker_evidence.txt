@@ -1,0 +1,51 @@
+$ docker build -t order-intelligence-api .
+# Sandbox note: this build machine reaches package indexes only through an HTTPS proxy and cannot reach the
+# PyTorch CPU wheel index. The image was therefore built with `docker build --network host -f <variant>`, where the
+# variant differs from the committed Dockerfile only by (1) two lines that install the proxy CA certificate before
+# pip runs and (2) dropping --extra-index-url, so pip took the default (CUDA) torch wheel; that is why the image
+# below is 10.5 GB. On a normal network the committed Dockerfile installs the CPU wheel and the image is far smaller.
+  #1 DONE 0.0s
+  #1 DONE 0.0s
+  #2 DONE 0.5s
+  #3 DONE 0.0s
+  #4 [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+  #4 DONE 0.0s
+  #5 DONE 0.0s
+  #6 [2/7] WORKDIR /app
+  #7 [3/7] COPY ca-sandbox.crt /tmp/ca.crt
+  #8 [4/7] COPY requirements.txt .
+  #8 DONE 0.0s
+  #9 [5/7] RUN pip install --no-cache-dir -r requirements.txt
+  #9 DONE 113.7s
+  #10 [6/7] COPY . .
+  #10 DONE 0.3s
+  #11 [7/7] RUN python scripts/partD_build_index.py
+  #11 DONE 2.0s
+  #12 naming to docker.io/library/order-intelligence-api:latest done
+  #12 DONE 187.7s
+[exit status 0]
+
+$ docker images order-intelligence-api
+order-intelligence-api:latest  10.5GB
+
+$ docker run -d --rm -p 8000:8000 --name oi-api order-intelligence-api
+  INFO:     Waiting for application startup.
+  INFO:     Application startup complete.
+  INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+  INFO:     172.17.0.1:54778 - "GET /health HTTP/1.1" 200 OK
+  INFO:     172.17.0.1:54780 - "POST /support/ask HTTP/1.1" 200 OK
+  INFO:     172.17.0.1:35992 - "POST /predict/eta HTTP/1.1" 200 OK
+  INFO:     172.17.0.1:36002 - "POST /support/ask HTTP/1.1" 200 OK
+  INFO:     172.17.0.1:36010 - "GET /health HTTP/1.1" 200 OK
+
+$ curl -s localhost:8000/health
+  {"status":"ok"}
+
+$ curl -s -X POST localhost:8000/predict/eta -H "Content-Type: application/json" -d '{"restaurant_id": 12, "order_ts": "2026-03-14 20:15", "city": "Pune", "items": 3, "order_value_inr": 820, "distance_km": 4.2, "rider_load": 2, "weather": "rain", "payment_mode": "upi", "promo_used": 0}'
+  {"eta_minutes":65.39555879286281,"model_version":"sha256:deb135e47d60"}
+
+$ curl -s -X POST localhost:8000/support/ask -H "Content-Type: application/json" -d '{"message": "My food came 40 minutes later than promised, do I get anything?"}'
+  {"answer":"If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet. (source: ZPOL-DL-01)","refused":false,"sources":["ZPOL-DL-01","ZPOL-DL-02","ZPOL-QL-01"],"guardrails":{"content_policy":"allow","injection_blocked":false,"injection_level1":false,"injection_level2":false,"similarity_guard":"passed","top_similarity":0.3367,"output_guard_modified":false}}
+# The image rebuilds chroma_store/ during the build (scripts/partD_build_index.py), so /support/ask works inside the container.
+
+$ docker stop oi-api

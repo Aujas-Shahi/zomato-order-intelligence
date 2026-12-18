@@ -35,7 +35,7 @@ Each prediction appends one JSON line to `logs/predictions.jsonl` (gitignored) w
 
 | requests | P50 ms | P95 ms | P99 ms | mean ms | total_predictions | total_errors | flagged share (last 100 cancel) |
 |---|---|---|---|---|---|---|---|
-| 200 | 7.4196 | 8.8556 | 10.1242 | 7.8838 | 200 | 0 | 0.1700 |
+| 200 | 7.9431 | 9.1889 | 10.1099 | 8.4445 | 200 | 0 | 0.1700 |
 
 P99 matters more than the average because one request in a hundred is still thousands of customers an hour at this scale, and the slowest requests are the ones that blow the sub-second budget of the checkout flow; a healthy mean can hide a long, painful tail.
 
