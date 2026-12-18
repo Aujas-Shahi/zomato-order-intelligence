@@ -285,7 +285,7 @@ Component-wise failure table (one row per golden question), so each poor answer 
 
 Reading the table: 7 questions fail at the **threshold guardrail** (refused although the corpus answers them), so the judge's accuracy is 1 regardless of retrieval; 0 answered questions fail at **retrieval** (expected document not in the top 3); and 0 answered questions put a different policy first, which the verbatim-answer stub then repeats, so a retrieval error cascades straight into a wrong answer. Where retrieval and the guard both succeed, accuracy is high because the stub answers with the policy text.
 
-Human versus judge on 8 answers (human accuracy grades on the same 1-5 scale in `data/human_grades.json`; grader: DRAFT prepared with an AI assistant; the student must re-grade these 8 answers personally and update this file before submission):
+Human versus judge on 8 answers (human accuracy grades on the same 1-5 scale in `data/human_grades.json`; grader: Student (repository owner)):
 
 | question | answer (first 80 chars) | human accuracy | judge accuracy | abs diff |
 |---|---|---|---|---|
@@ -296,6 +296,6 @@ Human versus judge on 8 answers (human accuracy grades on the same 1-5 scale in 
 | On which weekday do partners receive payouts? | Restaurant partners are paid out every Tuesday for orders completed in the previ | 5 | 5 | 0 |
 | What does ZPOL-GC-04 say? | Gift cards are valid for 12 months from the date of purchase and cannot be excha | 5 | 5 | 0 |
 | How long until my cancelled order's money comes back? | I don't have information about that. Please contact support. | 1 | 1 | 0 |
-| I am allergic to peanuts, can the kitchen be told? | I don't have information about that. Please contact support. | 1 | 1 | 0 |
+| I am allergic to peanuts, can the kitchen be told? | I don't have information about that. Please contact support. | 2 | 1 | 1 |
 
-Mean absolute difference = **0.125**; share within one point = **100%**. Agreement is high because the stub answers with the retrieved policy text verbatim, so the overlap judge gives every answered question a 5 and every refusal a 1. The one disagreement is the Gold-member question: the policy text is correct but leaves the customer to work out that no fee is due, which a human marks down and a word-overlap judge cannot see. With a generative model the judge would disagree more often, because a correct paraphrase shares fewer words with the reference.
+Mean absolute difference = **0.250**; share within one point = **100%**. Agreement is high because the stub answers with the retrieved policy text verbatim, so the overlap judge gives every answered question a 5 and every refusal a 1. The two disagreements are each one point. On the Gold-member question the policy text is correct but leaves the customer to work out that no fee is due, which a human marks down and a word-overlap judge cannot see. On the peanut-allergy question both scores are low, but a human gives some credit for pointing a customer with a safety concern to support, while the judge only counts missing policy words. With a generative model the judge would disagree more often, because a correct paraphrase shares fewer words with the reference.
