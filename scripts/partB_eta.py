@@ -313,6 +313,13 @@ R.p(f"In business language: **a typical estimate is off by about {t_mae:.1f} min
     "kitchen time or live traffic, so it cannot react to a slow kitchen on the day; it is least reliable for "
     "long-distance orders and for orders whose distance is missing, where errors are largest.")
 
+# serving metadata: residual spread by distance band on the ETA validation split (80% fit), logged by the API
+vfit = clone(final).fit(Xtr80, ytr80)
+vres = (yval - vfit.predict(Xval)).to_numpy()
+vband = pd.cut(eta_val["distance_km"], [0, 3, 7, np.inf], labels=["short", "medium", "long"]).astype(object).fillna("missing").to_numpy()
+json.dump({b: float(np.std(vres[vband == b], ddof=1)) for b in ["short", "medium", "long", "missing"]},
+          open("models/eta_uncertainty.json", "w"), indent=2)
+
 # ------------------------------------------------------------ task 8: artefact
 os.makedirs("models", exist_ok=True)
 joblib.dump(final, "models/eta_pipeline.joblib", compress=3)
