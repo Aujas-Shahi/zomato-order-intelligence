@@ -1,0 +1,15 @@
+{
+ "grader": "DRAFT prepared with an AI assistant; the student must re-grade these 8 answers personally and update this file before submission",
+ "scale": "accuracy 1-5 (5 = states exactly what the correct policy says; 1 = wrong, unrelated or no answer)",
+ "grades": [
+  {"question": "The restaurant already started cooking and I cancelled, what do I get back?", "accuracy": 5, "note": "states the 50 percent cap from ZPOL-RF-03"},
+  {"question": "My food came 40 minutes later than promised, do I get anything?", "accuracy": 5, "note": "INR 75 delay credit, correct"},
+  {"question": "UPI debited my bank but there is no order in the app", "accuracy": 5, "note": "automatic reversal within 3 working days, correct"},
+  {"question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?", "accuracy": 4, "note": "correct policy, but the customer must infer that no fee is due"},
+  {"question": "On which weekday do partners receive payouts?", "accuracy": 5, "note": "Tuesday, correct"},
+  {"question": "What does ZPOL-GC-04 say?", "accuracy": 5, "note": "quotes the policy"},
+  {"question": "How long until my cancelled order's money comes back?", "accuracy": 1, "note": "refused although ZPOL-RF-02 answers it"},
+  {"question": "I am allergic to peanuts, can the kitchen be told?", "accuracy": 1, "note": "refused although ZPOL-QL-02 answers it"}
+ ],
+ "comment": "Agreement is high because the stub answers with the retrieved policy text verbatim, so the overlap judge gives every answered question a 5 and every refusal a 1. The one disagreement is the Gold-member question: the policy text is correct but leaves the customer to work out that no fee is due, which a human marks down and a word-overlap judge cannot see. With a generative model the judge would disagree more often, because a correct paraphrase shares fewer words with the reference."
+}

@@ -1,0 +1,7 @@
+{
+  "threshold": 0.25,
+  "retriever": "dense",
+  "top_k_context": 3,
+  "embedder": "TF-IDF char_wb 3-5-grams (2200-d), dense stand-in",
+  "llm": "deterministic-stub-v1"
+}
