@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# virtual environments
+.venv/
+venv/
+env/
+# Part D vector store (rebuilt by scripts/partD_build_index.py)
+chroma_store/
+# prediction logs written by the API (sample lines live in docs/verification_log.md)
+logs/
+# local scratch
+.DS_Store
+*.ipynb
+*.png
