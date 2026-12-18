@@ -7,12 +7,12 @@ import math
 import pandas as pd
 
 
-def fmt(v, nd: int = 4) -> str:
+def fmt(v, nd: int = 4, commas: bool = True) -> str:
     """Format one cell: integers plainly, floats rounded, everything else as text."""
     if isinstance(v, bool):
         return str(v)
     if isinstance(v, int) or (hasattr(v, "dtype") and str(getattr(v, "dtype", "")).startswith("int")):
-        return f"{int(v):,}"
+        return f"{int(v):,}" if commas else str(int(v))
     if isinstance(v, float):
         if math.isnan(v):
             return ""
@@ -28,7 +28,8 @@ def md_table(df: pd.DataFrame, index: bool = False, nd: int = 4) -> str:
     cols = [str(c) for c in d.columns]
     lines = ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
     for row in d.itertuples(index=False):
-        lines.append("| " + " | ".join(fmt(v.item() if hasattr(v, "item") else v, nd) for v in row) + " |")
+        lines.append("| " + " | ".join(fmt(v.item() if hasattr(v, "item") else v, nd, commas="id" not in c.lower() and c != "k")
+                                       for c, v in zip(cols, row)) + " |")
     return "\n".join(lines)
 
 

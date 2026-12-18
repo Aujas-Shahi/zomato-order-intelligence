@@ -214,20 +214,20 @@ By city:
 
 | city | orders | rmse | residual_mean | residual_std |
 |---|---|---|---|---|
-| Bengaluru | 518.0000 | 5.2822 | 0.0074 | 5.2873 |
-| Delhi | 450.0000 | 5.4769 | 0.1727 | 5.4803 |
-| Hyderabad | 426.0000 | 5.4404 | -0.0639 | 5.4465 |
-| Mumbai | 525.0000 | 5.4280 | 0.1924 | 5.4298 |
-| Pune | 473.0000 | 6.2547 | -0.2883 | 6.2546 |
+| Bengaluru | 518 | 5.2822 | 0.0074 | 5.2873 |
+| Delhi | 450 | 5.4769 | 0.1727 | 5.4803 |
+| Hyderabad | 426 | 5.4404 | -0.0639 | 5.4465 |
+| Mumbai | 525 | 5.4280 | 0.1924 | 5.4298 |
+| Pune | 473 | 6.2547 | -0.2883 | 6.2546 |
 
 By distance band (cut points 3 km and 7 km; 91 test orders with missing `distance_km` fall in no band and are reported separately):
 
 | band | orders | rmse | residual_mean | residual_std |
 |---|---|---|---|---|
-| short (<= 3 km) | 950.0000 | 4.3480 | 0.1178 | 4.3487 |
-| medium (3-7 km) | 1021.0000 | 4.9652 | -0.3053 | 4.9583 |
-| long (> 7 km) | 330.0000 | 6.3125 | 0.2634 | 6.3166 |
-| distance missing | 91.0000 | 14.1624 | 1.4491 | 14.1661 |
+| short (<= 3 km) | 950 | 4.3480 | 0.1178 | 4.3487 |
+| medium (3-7 km) | 1,021 | 4.9652 | -0.3053 | 4.9583 |
+| long (> 7 km) | 330 | 6.3125 | 0.2634 | 6.3166 |
+| distance missing | 91 | 14.1624 | 1.4491 | 14.1661 |
 
 The error spread widens with distance (residual std 4.35 -> 4.96 -> 6.32 min from short to long). Long trips are inherently less predictable, so the estimate should be shown as a range whose width grows with distance (for example 35-45 minutes rather than 40) instead of a single number. Orders with missing distance have RMSE 14.16 min because the model has to fall back on the median distance.
 
@@ -240,10 +240,10 @@ In business language: **a typical estimate is off by about 4.1 minutes** (MAE), 
 
 | order_id | actual | predicted |
 |---|---|---|
-| 100,376 | 44.0000 | 50.1538 |
-| 105,045 | 60.5000 | 59.0327 |
-| 105,272 | 57.0000 | 57.6444 |
-| 104,708 | 38.6000 | 37.3996 |
-| 101,619 | 58.0000 | 58.1225 |
+| 100376 | 44.0000 | 50.1538 |
+| 105045 | 60.5000 | 59.0327 |
+| 105272 | 57.0000 | 57.6444 |
+| 104708 | 38.6000 | 37.3996 |
+| 101619 | 58.0000 | 58.1225 |
 
 **Security note:** a joblib/pickle file can execute arbitrary code when loaded. Never load a model file from an untrusted source; verify the SHA-256 above before loading.

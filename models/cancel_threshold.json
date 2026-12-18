@@ -1,0 +1,10 @@
+{
+  "threshold": 0.12,
+  "model": "(a) LR default",
+  "selected_on": "training out-of-fold probabilities (stratified 5-fold, seed 42)",
+  "cost_fn_inr": 120,
+  "cost_fp_inr": 15,
+  "human_call_threshold": 0.35,
+  "human_call_cost_inr": 60,
+  "train_oof_cost_per_1000": 5493.311036789297
+}

@@ -78,7 +78,18 @@ def build_features(df: pd.DataFrame, freq_counts: dict) -> pd.DataFrame:
     return out
 
 
-def make_preprocessor(linear: bool) -> ColumnTransformer:
+LEAKY_COLUMNS = ["refund_issued", "delivery_time_min"]
+
+
+def build_features_with_leaks(df: pd.DataFrame, freq_counts: dict) -> pd.DataFrame:
+    """ONLY for the Stage 2 leakage demonstration: build_features plus two post-outcome columns."""
+    out = build_features(df, freq_counts)
+    for c in LEAKY_COLUMNS:
+        out[c] = df[c].astype(float).values
+    return out
+
+
+def make_preprocessor(linear: bool, extra_numeric: list | None = None) -> ColumnTransformer:
     """Imputation + scaling for numeric, imputation + one-hot for categorical.
 
     linear=True uses drop="first" so the design matrix with an intercept has full rank.
@@ -86,7 +97,8 @@ def make_preprocessor(linear: bool) -> ColumnTransformer:
     ohe = OneHotEncoder(drop="first" if linear else None, handle_unknown="ignore", sparse_output=False)
     num = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
     cat = Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", ohe)])
-    return ColumnTransformer([("num", num, NUMERIC_FEATURES), ("cat", cat, CATEGORICAL_FEATURES)])
+    return ColumnTransformer([("num", num, NUMERIC_FEATURES + list(extra_numeric or [])),
+                              ("cat", cat, CATEGORICAL_FEATURES)])
 
 
 def feature_step(freq_counts: dict) -> FunctionTransformer:
