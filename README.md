@@ -41,6 +41,7 @@ app/          main.py (FastAPI), assistant.py, retrieval.py, llm.py
 guardrails/   input_guard.py output_guard.py
 mlops/        pipeline_gates.py monitoring.py drift.py
 tests/        api_checks.py
+demo/         index.html + serve.py: optional browser demo of the API (not part of the graded pipeline)
 docs/         verification_log.md model_card_eta.md model_card_cancel_risk.md decisions.md
 logs/         predictions.jsonl (written by the API; gitignored)
 chroma_store/ persisted Chroma collection (gitignored; rebuilt by scripts/partD_build_index.py)
@@ -101,6 +102,18 @@ Endpoints: `GET /`, `GET /health`, `GET /info`, `POST /predict/eta`, `POST /pred
 docker build -t order-intelligence-api .
 docker run --rm -p 8000:8000 order-intelligence-api
 ```
+
+### Browser demo (optional)
+
+```bash
+python demo/serve.py        # then open http://127.0.0.1:8000/ui
+```
+
+`demo/serve.py` imports the unchanged API from `app/main.py` and adds a page at `/ui`. The page has two tabs:
+an order form that calls `/predict/eta` and `/predict/cancel-risk` on every change and shows the oversight band
+(no action below 0.12, automatic message up to 0.35, human call above), and a chat that calls `/support/ask` and
+shows the cited policy, the similarity score and which guardrail refused or blocked a question. Run
+`scripts/partD_build_index.py` first so the chat has its index.
 
 Prediction logs go to `logs/predictions.jsonl` (no request bodies or identifiers). Model files are pickles: load them
 only from this repository and check the SHA-256 recorded in the Part B reports.
