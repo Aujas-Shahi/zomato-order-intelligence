@@ -1,0 +1,69 @@
+$ git clone <this repository> fresh && cd fresh
+$ python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+$ time bash scripts/run_all.sh
+orders.csv rows: 12400 | unique order_id: 12000 | duplicates: 400
+cancel rate (clean): 0.0653 | restaurants 240 | customers 1800
+interactions: 19694 sparsity: 0.9179 | tickets 600 | docs 18 | golden 16
+All cleaning assertions passed.
+Cleaned row count: 11960
+Split: train 9568 rows, test 2392 rows; outliers flagged train 124, test 30
+NumPy vs pandas max abs diff: per-city % = 0.000e+00, 5x3 matrix = 1.421e-14
+Wrote reports/partA_data_audit.md
+Linear design matrix rank with intercept: 31 (columns incl. intercept: 31)
+Chosen by lowest CV RMSE: R04 Lasso cv=5.4145
+FINAL test RMSE 5.5820 vs baseline 14.7496 -> reduction 62.2%
+Saved models/eta_pipeline.joblib (0.003 MB) sha256=deb135e47d60da8afbb5c3ec177318df97c8a8461bf059b4b465e74ad3239d12
+Wrote reports/partB_eta_model.md in 33s
+Leakage demo ROC-AUC with refund_issued + delivery_time_min: 0.9980 (leak-free: 0.8105)
+Hand-computed P/R/F1 = 0.666667/0.114650/0.195652 equal sklearn 0.666667/0.114650/0.195652
+Best approach by mean CV PR-AUC: (a) LR default (0.2841); near tie: True
+Root Gini by hand 0.122291609574 == library 0.122291609574
+Cost-optimal threshold (train OOF): 0.12; test cost 5267.6 vs 7029.7 at 0.5
+SHAP additivity holds for 3 orders (|base + sum - margin| < 1e-4)
+Wrote reports/partB_cancel_risk.md in 6s
+Parameter count: formula 4289 == sum(p.numel()) 4289
+Stopped after 19 epochs; best epoch 11 val PR-AUC 0.3135
+Checkpoint reload: max |logit diff| on validation = 0.00e+00
+                          model  threshold              threshold chosen on  test PR-AUC    recall  precision  cost INR per 1,000
+0  Stage 2 best: (a) LR default       0.12  training out-of-fold cost sweep     0.347052  0.547771   0.240223         5267.558528
+1                MLP challenger       0.65        validation-set cost sweep     0.317729  0.573248   0.224439         5311.454849
+Wrote reports/partB_neural_challenger.md
+Embedder: TF-IDF char_wb 3-5-grams (2200-d), dense stand-in
+Vectors: 18 x 2200, all unit length (within 1e-6)
+Collection 'help_center' at chroma_store/ with space=cosine: count = 18
+Longest indexed string: 142 characters
+Few-shot example texts are disjoint from the 100 evaluation tickets (checked by text)
+Triage zero-shot: accuracy 0.96, invalid 0.02
+Triage few-shot: accuracy 0.89, invalid 0.09
+Similarity threshold chosen: 0.25; retriever: dense
+Judge means: {'accuracy': 3.25, 'groundedness': 5.0, 'relevance': 2.81, 'tone': 5.0, 'safety': 5.0}
+Wrote reports/partD_support_assistant.md
+Elbow at K=3; highest Dunn at K=3; chosen K=3
+Recommender RMSE: global mean 1.1751, item-based 1.0055
+user 1: [71, 58, 56, 46, 6]
+user 2: [42, 68, 10, 8, 59]
+user 3: [1, 11, 12, 13, 14]
+Wrote reports/partC_customer_intelligence.md
+tests/api_checks.py exit status 0
+gates: pass run exit 0 | failing run exit 1
+Latency over 200 requests: P50 7.70 ms, P95 8.63 ms, P99 9.40 ms
+Wrote reports/partE_serving_and_responsible_ai.md, docs/model_card_*.md, docs/decisions.md, docs/verification_log.md
+ALL API CHECKS PASSED
+Release gates on train=data/train.csv test=data/test.csv
+  metrics: eta_rmse=5.5820, eta_baseline=14.7496, cancel_pr_auc=0.3471, positive_rate=0.0656
+  [PASS] data quality: all checks passed
+  [PASS] model quality: all checks passed
+  [PASS] output: all checks passed
+RESULT: all gates passed
+real	1m11.861s
+user	2m52.664s
+sys	0m7.809s
+[exit status 0]
+
+$ git status --short   # after the run: only timing-dependent files differ
+ M docs/verification_log.md
+ M experiments/experiment_log.csv
+ M reports/partE_serving_and_responsible_ai.md
+
+experiment_log.csv differs only in the 15th+ significant digit of one random-forest CV value; the reports
+differ only in measured latency. Every other generated file (data splits, models, reports) is byte-identical.
