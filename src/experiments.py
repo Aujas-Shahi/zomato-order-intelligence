@@ -32,4 +32,4 @@ class ExperimentLog:
 
     def save(self, path: str = LOG_PATH):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        self.frame().to_csv(path, index=False)
+        self.frame().to_csv(path, index=False, lineterminator="\n")

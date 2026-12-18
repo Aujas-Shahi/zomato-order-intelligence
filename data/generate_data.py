@@ -22,7 +22,7 @@ rest = pd.DataFrame({
     "avg_prep_min": np.round(np.clip(rng.normal(18, 5, R), 6, 40), 1),
     "price_tier": rng.choice([1, 2, 3], R, p=[0.4, 0.4, 0.2]),
 })
-rest.to_csv("data/restaurants.csv", index=False)
+rest.to_csv("data/restaurants.csv", index=False, lineterminator="\n")
 
 # ---------- customers (1800, three latent segments) ----------
 C = 1800
@@ -36,7 +36,7 @@ cust = pd.DataFrame({
     "promo_share": [float(np.clip(rng.normal(mu[s][2], 0.06), 0, 1)) for s in seg],
     "late_night_share": [float(np.clip(rng.normal(mu[s][3], 0.05), 0, 1)) for s in seg],
 }).round(2)
-cust.to_csv("data/customers.csv", index=False)
+cust.to_csv("data/customers.csv", index=False, lineterminator="\n")
 
 # ---------- orders (12,000 clean + 400 exact duplicates = 12,400 raw rows) ----------
 N = 12000
@@ -73,7 +73,7 @@ orders["refund_issued"] = np.where(orders.cancelled == 1, 1, rng.binomial(1, 0.0
 anom_idx = rng.choice(N, 120, replace=False)
 orders.loc[anom_idx, "items"] = rng.integers(25, 40, 120)
 orders.loc[anom_idx, "order_value_inr"] = rng.integers(14000, 40000, 120)
-pd.DataFrame({"order_id": orders.loc[anom_idx, "order_id"]}).to_csv("data/anomaly_truth.csv", index=False)
+pd.DataFrame({"order_id": orders.loc[anom_idx, "order_id"]}).to_csv("data/anomaly_truth.csv", index=False, lineterminator="\n")
 
 # ---------- deliberate dirt (applied to the orders table only) ----------
 d = orders.copy()
@@ -91,7 +91,7 @@ d.loc[rng.choice(N, 25, replace=False), "items"] = 0  # impossible values
 d.loc[rng.choice(N, 15, replace=False), "distance_km"] = -1.0
 d = pd.concat([d, d.sample(400, random_state=1)], ignore_index=True)  # 400 exact duplicates
 d = d.sample(frac=1, random_state=3).reset_index(drop=True)
-d.to_csv("data/orders.csv", index=False)
+d.to_csv("data/orders.csv", index=False, lineterminator="\n")
 
 # ---------- interactions (separate rating panel: 3,000 users x 80 restaurants, ~92% sparse; user_id is NOT customers.csv's id) ----------
 U, I = 3000, 80
@@ -102,7 +102,7 @@ rows = []
 for u, i in pairs:
     liked = (cu[i] // 2) == grp[u]
     rows.append((u + 1, i + 1, int(np.clip(round((4.4 if liked else 2.2) + rng.normal(0, 0.5)), 1, 5))))
-pd.DataFrame(rows, columns=["user_id", "restaurant_id", "rating"]).to_csv("data/interactions.csv", index=False)
+pd.DataFrame(rows, columns=["user_id", "restaurant_id", "rating"]).to_csv("data/interactions.csv", index=False, lineterminator="\n")
 
 # ---------- support tickets (600, six categories) ----------
 T = {
@@ -117,7 +117,7 @@ tail = ["", " please help", " this is the third time", " urgent", " order placed
 tk = []
 for _ in range(600):
     c = rng.choice(list(T)); tk.append((c, rng.choice(T[c]) + rng.choice(tail)))
-pd.DataFrame({"ticket_id": range(1, 601), "text": [t for _, t in tk], "category": [c for c, _ in tk]}).to_csv("data/tickets.csv", index=False)
+pd.DataFrame({"ticket_id": range(1, 601), "text": [t for _, t in tk], "category": [c for c, _ in tk]}).to_csv("data/tickets.csv", index=False, lineterminator="\n")
 
 # ---------- help-center corpus (18 documents) + golden retrieval set (16 questions) ----------
 H = [
